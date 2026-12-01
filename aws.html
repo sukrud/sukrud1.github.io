@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventory & Budget Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-hover: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --emerald-bg: #ecfdf5;
+      --emerald-text: #047857;
+      --emerald-border: #a7f3d0;
+      --amber-bg: #fffbeb;
+      --amber-text: #b45309;
+      --amber-border: #fde68a;
+      --red-bg: #fef2f2;
+      --red-text: #b91c1c;
+      --red-border: #fecaca;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text-main);
+      padding: 32px 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1024px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Header & Server Connection */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-main);
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .connection-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .connection-bar input {
+      border: none;
+      background: transparent;
+      padding: 6px 10px;
+      width: 170px;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--text-main);
+    }
+
+    .connection-bar input:focus {
+      outline: none;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Budget Overview */
+    .budget-card {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    }
+
+    .budget-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .budget-amount {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+
+    /* Status Pills */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .pill-normal {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-text);
+    }
+
+    .pill-caution {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    .pill-warning {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-text);
+    }
+
+    /* Grid & Forms */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 760px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .topbar { align-items: flex-start; }
+      .connection-bar { width: 100%; justify-content: space-between; }
+      .connection-bar input { flex: 1; }
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--text-main);
+      background: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    /* Buttons */
+    button {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-order {
+      background: var(--accent);
+      color: #ffffff;
+      width: 100%;
+      padding: 11px;
+      margin-top: 4px;
+    }
+
+    .btn-order:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-use {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid var(--border-hover);
+      width: 100%;
+      padding: 11px;
+      margin-top: 4px;
+    }
+
+    .btn-use:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th {
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr.clickable {
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    tbody tr.clickable:hover {
+      background-color: #f8fafc;
+    }
+
+    .item-name-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot-normal { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+    .dot-caution { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18); }
+    .dot-warning { background: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18); }
+
+    .status-badge {
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .empty-msg {
+      color: var(--text-muted);
+      font-size: 13px;
+      text-align: center;
+      padding: 28px 0;
+    }
+
+    /* Activity Logs */
+    .log-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .log-item {
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      font-size: 12.5px;
+      color: #334155;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header & Server IP -->
+    <header class="topbar">
+      <div class="brand">
+        <h1>Inventory & Budget Portal</h1>
+        <p>Monitor real-time budget, manage stock levels, and process orders. Click any item below to autofill.</p>
+      </div>
+      <div class="connection-bar">
+        <input id="serverIp" type="text" value="98.92.175.137" placeholder="EC2 Public IP" aria-label="EC2 Public IP" />
+        <button class="btn-primary" onclick="refreshAll()">Connect & Sync</button>
+      </div>
+    </header>
+
+    <!-- Budget Overview -->
+    <section class="card budget-card">
+      <div>
+        <div class="budget-label">Available Budget</div>
+        <div id="remainingBudgetText" class="budget-amount">₩0</div>
+      </div>
+      <div id="statusPill" class="status-pill pill-normal">
+        <span class="dot dot-normal"></span>
+        <span>Standby — Connect to sync</span>
+      </div>
+    </section>
+
+    <!-- Actions: Order / Consume -->
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Place Order</h2>
+          <span class="card-subtitle">Restock inventory</span>
+        </div>
+        <div class="form-group">
+          <label for="orderItemName">Item Name</label>
+          <input id="orderItemName" type="text" placeholder="e.g., Pen" />
+        </div>
+        <div class="form-group">
+          <label for="orderQuantity">Quantity</label>
+          <input id="orderQuantity" type="number" min="1" value="1" />
+        </div>
+        <button class="btn-order" onclick="submitOrder()">Submit Order</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Record Usage</h2>
+          <span class="card-subtitle">Deduct from stock</span>
+        </div>
+        <div class="form-group">
+          <label for="useItemName">Item Name</label>
+          <input id="useItemName" type="text" placeholder="e.g., Biscuit" />
+        </div>
+        <div class="form-group">
+          <label for="useQuantity">Quantity</label>
+          <input id="useQuantity" type="number" min="1" value="1" />
+        </div>
+        <button class="btn-use" onclick="submitUse()">Deduct Stock</button>
+      </div>
+    </section>
+
+    <!-- Inventory Table -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Current Inventory</h2>
+        <span class="card-subtitle">Click a row to select item</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Item & Status</th>
+              <th>Unit Price</th>
+              <th>In Stock</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryBody">
+            <tr><td colspan="3" class="empty-msg">Connect to the backend server to load inventory data.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Activity Log -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Recent Activity Log</h2>
+      </div>
+      <ul id="logList" class="log-list">
+        <li class="log-item">Waiting for server connection...</li>
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    function getBaseUrl() {
+      const ip = document.getElementById("serverIp").value.trim();
+      return `http://${ip}:8000`;
+    }
+
+    function formatCurrency(num) {
+      const val = Number(num ?? 0);
+      return `₩${val.toLocaleString("en-US")}`;
+    }
+
+    function addLog(message) {
+      const list = document.getElementById("logList");
+      if (list.children.length === 1 && list.children[0].textContent === "Waiting for server connection...") {
+        list.innerHTML = "";
+      }
+      const now = new Date().toLocaleTimeString("en-US", { hour12: false });
+      const li = document.createElement("li");
+      li.className = "log-item";
+      li.textContent = `[${now}] ${message}`;
+      list.prepend(li);
+    }
+
+    function getStockStatus(item) {
+      const qty = Number(item.quantity ?? 0);
+      const hasWarn = item.warningLimit !== undefined && item.warningLimit !== null && item.warningLimit !== "";
+      const hasCaution = item.cautionLimit !== undefined && item.cautionLimit !== null && item.cautionLimit !== "";
+
+      const warnLimit = hasWarn ? Number(item.warningLimit) : null;
+      const cautionLimit = hasCaution ? Number(item.cautionLimit) : null;
+
+      if (warnLimit !== null && !Number.isNaN(warnLimit) && qty <= warnLimit) {
+        return { dotClass: "dot-warning", text: `Critical (≤ ${warnLimit})` };
+      }
+      if (cautionLimit !== null && !Number.isNaN(cautionLimit) && qty <= cautionLimit) {
+        return { dotClass: "dot-caution", text: `Low (≤ ${cautionLimit})` };
+      }
+      return { dotClass: "dot-normal", text: "Healthy" };
+    }
+
+    function renderBudgetState(data) {
+      const remaining = Number(data.remainingBudget ?? 0);
+      const limit = Number(data.minBudgetWarningLimit ?? 0);
+      document.getElementById("remainingBudgetText").textContent = formatCurrency(remaining);
+
+      const pill = document.getElementById("statusPill");
+      pill.className = "status-pill";
+
+      let level = data.statusLevel;
+      if (!level) {
+        if (data.isWarning === true || (limit > 0 && remaining <= limit)) {
+          level = "warning";
+        } else if (limit > 0 && remaining <= limit * 1.5) {
+          level = "caution";
+        } else {
+          level = "normal";
+        }
+      }
+
+      if (level === "warning") {
+        pill.classList.add("pill-warning");
+        pill.innerHTML = `<span class="dot dot-warning"></span><span>${data.warningMessage || "Critical: Budget below threshold"}</span>`;
+      } else if (level === "caution") {
+        pill.classList.add("pill-caution");
+        pill.innerHTML = `<span class="dot dot-caution"></span><span>${data.warningMessage || "Caution: Approaching budget limit"}</span>`;
+      } else {
+        pill.classList.add("pill-normal");
+        pill.innerHTML = `<span class="dot dot-normal"></span><span>Healthy: Budget within safe range</span>`;
+      }
+    }
+
+    function renderInventory(items) {
+      const tbody = document.getElementById("inventoryBody");
+      if (!items || items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" class="empty-msg">No inventory items found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = "";
+      items.forEach((item) => {
+        const status = getStockStatus(item);
+        const tr = document.createElement("tr");
+        tr.className = "clickable";
+        tr.title = "Click to autofill item name";
+        tr.innerHTML = `
+          <td>
+            <span class="item-name-cell">
+              <span class="dot ${status.dotClass}"></span>
+              <span>${item.name}</span>
+              <span class="status-badge">${status.text}</span>
+            </span>
+          </td>
+          <td>${formatCurrency(item.price)}</td>
+          <td>${Number(item.quantity ?? 0).toLocaleString("en-US")}</td>
+        `;
+        tr.addEventListener("click", () => {
+          document.getElementById("orderItemName").value = item.name;
+          document.getElementById("useItemName").value = item.name;
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function loadBudget() {
+      const res = await fetch(`${getBaseUrl()}/api/budget`);
+      if (!res.ok) throw new Error(`Failed to fetch budget (HTTP ${res.status})`);
+      const data = await res.json();
+      renderBudgetState(data);
+    }
+
+    async function loadInventory() {
+      const res = await fetch(`${getBaseUrl()}/api/inventory`);
+      if (!res.ok) throw new Error(`Failed to fetch inventory (HTTP ${res.status})`);
+      const data = await res.json();
+      renderInventory(data.items || []);
+    }
+
+    async function refreshAll() {
+      try {
+        await Promise.all([loadBudget(), loadInventory()]);
+        addLog("Synced budget and inventory status.");
+      } catch (err) {
+        addLog(`Sync failed: ${err.message}`);
+        alert("Failed to connect to the server. Please verify the IP address and FastAPI server status.");
+      }
+    }
+
+    async function submitOrder() {
+      const name = document.getElementById("orderItemName").value.trim();
+      const quantity = Number(document.getElementById("orderQuantity").value);
+
+      if (!name || !quantity || quantity < 1) {
+        alert("Please enter a valid item name and a quantity of at least 1.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${getBaseUrl()}/api/orders`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, quantity })
+        });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.detail || `HTTP ${res.status}`);
+
+        addLog(`Order placed: ${name} (+${quantity})`);
+        document.getElementById("orderItemName").value = "";
+        document.getElementById("orderQuantity").value = "1";
+
+        if (result.budget) {
+          renderBudgetState(result.budget);
+          await loadInventory();
+        } else {
+          await refreshAll();
+        }
+      } catch (err) {
+        addLog(`Order failed: ${err.message}`);
+        alert(`Error processing order: ${err.message}`);
+      }
+    }
+
+    async function submitUse() {
+      const name = document.getElementById("useItemName").value.trim();
+      const quantity = Number(document.getElementById("useQuantity").value);
+
+      if (!name || !quantity || quantity < 1) {
+        alert("Please enter a valid item name and a quantity of at least 1.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${getBaseUrl()}/api/orders/use`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, quantity })
+        });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.detail || `HTTP ${res.status}`);
+
+        addLog(`Stock deducted: ${name} (-${quantity})`);
+        document.getElementById("useItemName").value = "";
+        document.getElementById("useQuantity").value = "1";
+        await loadInventory();
+      } catch (err) {
+        addLog(`Deduction failed: ${err.message}`);
+        alert(`Error deducting stock: ${err.message}`);
+      }
+    }
+  </script>
+</body>
+</html>
