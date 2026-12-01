@@ -654,10 +654,19 @@
         const result = await res.json();
         if (!res.ok) throw new Error(result.detail || `HTTP ${res.status}`);
 
+        
         addLog(`Stock deducted: ${name} (-${quantity})`);
+
+        if (result.autoOrder && result.autoOrder.triggered) {
+          addLog(`[AUTO-ORDER] ${result.autoOrder.message}`);
+        }
+
         document.getElementById("useItemName").value = "";
         document.getElementById("useQuantity").value = "1";
         await loadInventory();
+        if (typeof loadBudget === "function") {
+          await loadBudget();
+        }
       } catch (err) {
         addLog(`Deduction failed: ${err.message}`);
         alert(`Error deducting stock: ${err.message}`);
